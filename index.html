@@ -1,0 +1,236 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MineiO</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: Inter, sans-serif; margin:0; background: linear-gradient(180deg,#ecffe9 0%, #f0fbff 100%); }
+
+    /* Carousel styles */
+    #carouselViewport { overflow-x: auto; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; }
+    #track { display:flex; gap:1.25rem; align-items:center; padding:1rem 0; }
+    .card {
+      flex: 0 0 62%;
+      background: rgba(255,255,255,0.95);
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      display:flex; gap:1.25rem; padding:1.25rem; align-items:center;
+      transition: transform .28s ease, box-shadow .28s ease, opacity .4s ease;
+      opacity: 0.7;
+      transform: scale(0.95);
+    }
+    .card img { width:220px; height:220px; object-fit: cover; border-radius:10px; flex-shrink:0; }
+    .card .info h3 { font-size:1.6rem; margin:0 0 .25rem 0; color:#065f46; }
+    .card .info p { margin:0; color:#475569; font-weight:500; }
+    .card.active { opacity: 1; transform: scale(1); }
+    .card.enter { animation: slideIn .5s ease; }
+
+    @keyframes slideIn {
+      from { transform: translateX(40px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    .nav-btn { position:absolute; top:50%; transform:translateY(-50%); background: rgba(2,6,23,0.75); color:white; width:44px; height:44px; border-radius:999px; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 8px 20px rgba(2,6,23,0.18); }
+    .nav-left { left:1rem; }
+    .nav-right { right:1rem; }
+    .dots { display:flex; gap:.5rem; align-items:center; justify-content:center; margin-top:1rem; }
+    .dot { width:10px; height:10px; border-radius:999px; background:rgba(15,23,42,0.12); cursor:pointer; }
+    .dot.active { background: #16a34a; box-shadow: 0 4px 12px rgba(22,163,74,0.18); }
+
+    @media (max-width: 768px) {
+      .card { flex: 0 0 86%; padding:1rem; }
+      .card img { width:140px; height:140px; }
+      .nav-left, .nav-right { width:38px; height:38px; }
+    }
+
+    /* Popup styles */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0; top: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5);
+    }
+    .modal-content {
+      background: #fff;
+      margin: 10% auto;
+      padding: 20px;
+      border-radius: 14px;
+      width: 80%;
+      max-width: 500px;
+      animation: zoomIn 0.4s ease;
+    }
+    .close {
+      color: #aaa;
+      float: right;
+      font-size: 28px;
+      cursor: pointer;
+    }
+    .close:hover { color: red; }
+    @keyframes zoomIn {
+      from { transform: scale(0.7); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+
+    /* Hover cho dịch vụ */
+    .service-card {
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .service-card:hover {
+      transform: scale(1.05);
+      box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-green-600 to-blue-600 text-white py-8 text-center shadow-lg">
+    <h1 class="text-4xl font-extrabold">MineiO</h1>
+    <p class="mt-2 italic text-lg">"Nâng cao trải nghiệm người chơi"</p>
+  </header>
+
+  <!-- Giới thiệu -->
+  <section class="py-12 px-6 max-w-5xl mx-auto">
+    <h2 class="text-3xl font-bold text-green-700 mb-4">Giới thiệu</h2>
+    <p class="text-lg mb-6">MineiO là một server Minecraft mở ra cho cộng đồng người chơi Minecraft PE lẫn PC tại Việt Nam</p>
+    <div class="grid md:grid-cols-3 gap-4">
+      <div class="p-4 bg-green-50 rounded-lg"><strong>Tầm nhìn</strong><br>Tiên phong công nghệ xử lý rác tại VN.</div>
+      <div class="p-4 bg-blue-50 rounded-lg"><strong>Sứ mệnh</strong><br>Mang đến một trải nghiệm thoải mái và miễn phí 100% cho tất cả người chơi</div>
+      <div class="p-4 bg-yellow-50 rounded-lg"><strong>Giá trị</strong><br>Độc lâp – Tự do – Hạnh phúc</div>
+    </div>
+  </section>
+
+  <!-- Dịch vụ -->
+  <section class="py-12 px-6 bg-gradient-to-r from-blue-50 to-green-100">
+    <h2 class="text-3xl font-bold text-blue-600 mb-6 text-center">Dịch vụ & Bảng giá</h2>
+    <div class="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto">
+      <div class="service-card bg-white rounded-xl shadow p-4 cursor-pointer" onclick="openModal('modal1')">
+        <img src="/xuliracthai2/Phan-loai-rac-thai-giao-duc.png" class="mx-auto h-28 mb-4" alt="">
+        <h3 class="text-xl font-bold text-green-700 mb-2">Thu gom & Phân loại</h3>
+        <p class="mb-2">Rác thải công nghiệp & sinh hoạt.</p>
+        <p class="font-semibold text-blue-600">Từ 500.000đ / tấn</p>
+      </div>
+      <div class="service-card bg-white rounded-xl shadow p-4 cursor-pointer" onclick="openModal('modal2')">
+        <img src="/xuliracthai2/rac-tai-che-la-gi.png" class="mx-auto h-28 mb-4" alt="">
+        <h3 class="text-xl font-bold text-green-700 mb-2">Đồng xử lý</h3>
+        <p class="mb-2">Ứng dụng lò xi măng & thu hồi năng lượng.</p>
+        <p class="font-semibold text-blue-600">Từ 1.000.000đ / tấn</p>
+      </div>
+      <div class="service-card bg-white rounded-xl shadow p-4 cursor-pointer" onclick="openModal('modal3')">
+        <img src="/xuliracthai2/giai-phap-quan-ly-chat-thai.png" class="mx-auto h-28 mb-4" alt="">
+        <h3 class="text-xl font-bold text-green-700 mb-2">Tái chế & Tư vấn</h3>
+        <p class="mb-2">Vật liệu, sản phẩm tái sử dụng.</p>
+        <p class="font-semibold text-blue-600">Từ 300.000đ / sản phẩm</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- POPUP MODALS -->
+  <div id="modal1" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal('modal1')">&times;</span>
+      <h2>Thu gom & Phân loại</h2>
+      <p>Dịch vụ thu gom tận nơi, phân loại rác hữu cơ và vô cơ, hỗ trợ xử lý ban đầu.</p>
+    </div>
+  </div>
+
+  <div id="modal2" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal('modal2')">&times;</span>
+      <h2>Đồng xử lý</h2>
+      <p>Phương pháp đồng xử lý giúp tận dụng nhiệt lượng từ lò xi măng để xử lý rác thải và thu hồi năng lượng.</p>
+    </div>
+  </div>
+
+  <div id="modal3" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal('modal3')">&times;</span>
+      <h2>Tái chế & Tư vấn</h2>
+      <p>Hỗ trợ doanh nghiệp xây dựng giải pháp tái chế và tối ưu nguồn nguyên liệu hiệu quả.</p>
+    </div>
+  </div>
+
+  <!-- Thành viên (Carousel) -->
+  <section class="py-12 px-6 bg-white relative">
+    <h2 class="text-3xl font-bold text-green-700 mb-6 text-center">Thành viên nhóm</h2>
+    <div id="carouselViewport" class="mx-auto max-w-5xl relative">
+      <div id="track">
+        <div class="card"><img src="/xuliracthai2/8872511d6969e337ba78.png" alt="Nguyễn Mạnh Hùng"><div class="info"><h3>Nguyễn Mạnh Hùng</h3><p>Kỹ sư xử lý</p><p class="mt-3 text-sm text-gray-500">Phụ trách vận hành và tối ưu quy trình.</p></div></div>
+        <div class="card"><img src="/xuliracthai2/2439060088066619612.png" alt="Lê Sỹ Quốc Đạt"><div class="info"><h3>Lê Sỹ Quốc Đạt</h3><p>Thiết kế & Báo cáo</p><p class="mt-3 text-sm text-gray-500">Thiết kế giao diện, báo cáo kỹ thuật.</p></div></div>
+        <div class="card"><img src="/xuliracthai2/b8b44cac74d8fe86a7c9.png" alt="Huỳnh Đăng Quang"><div class="info"><h3>Huỳnh Đăng Quang</h3><p>Truyền thông</p><p class="mt-3 text-sm text-gray-500">Phụ trách nội dung & cộng tác xã hội.</p></div></div>
+        <div class="card"><img src="/xuliracthai2/329018a020d4aa8af3c5.png" alt="Trần Duy Tân"><div class="info"><h3>Trần Duy Tân</h3><p>CEO - Nhóm trưởng</p><p class="mt-3 text-sm text-gray-500">Điều phối, liên hệ đối tác.</p></div></div>
+        <div class="card"><img src="/xuliracthai2/a2e65c886bfce1a2b8ed.png" alt="Trần Quang Huy"><div class="info"><h3>Trần Quang Huy</h3><p>Chuyên gia môi trường</p><p class="mt-3 text-sm text-gray-500">Tư vấn kỹ thuật & chuẩn hóa quy trình.</p></div></div>
+      </div>
+    </div>
+    <div class="nav-btn nav-left" id="prevBtn">⏪</div>
+    <div class="nav-btn nav-right" id="nextBtn">⏩</div>
+    <div class="dots" id="dotsContainer"></div>
+  </section>
+
+  <!-- Liên hệ -->
+  <footer class="bg-gradient-to-r from-green-600 to-blue-600 text-white py-8 text-center">
+    <h2 class="text-2xl font-bold mb-2">Liên hệ</h2>
+    <p>📧 contact@greenfuture.vn | ☎️ 0123 456 789</p>
+    <p class="mt-2 text-sm">© 2025 Green Waste Company</p>
+  </footer>
+
+  <!-- JS -->
+  <script>
+    // Carousel
+    (function(){
+      const viewport = document.getElementById('carouselViewport');
+      const track = document.getElementById('track');
+      const cards = Array.from(track.children);
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const dotsContainer = document.getElementById('dotsContainer');
+      let current = 0;
+
+      cards.forEach((_, i) => {
+        const d = document.createElement('div');
+        d.className = 'dot' + (i===0 ? ' active' : '');
+        d.addEventListener('click', () => goTo(i));
+        dotsContainer.appendChild(d);
+      });
+      const dots = Array.from(dotsContainer.children);
+
+      function goTo(i) {
+        current = (i + cards.length) % cards.length;
+        const card = cards[current];
+        const offsetLeft = card.offsetLeft - (viewport.clientWidth - card.offsetWidth) / 2;
+        viewport.scrollTo({ left: offsetLeft, behavior: 'smooth' });
+        cards.forEach(c => c.classList.remove('active','enter'));
+        card.classList.add('active','enter');
+        updateDots();
+      }
+      function updateDots(){ dots.forEach((d, idx) => d.classList.toggle('active', idx === current)); }
+
+      prevBtn.addEventListener('click', () => goTo(current - 1));
+      nextBtn.addEventListener('click', () => goTo(current + 1));
+      window.addEventListener('load', () => setTimeout(()=> goTo(0), 150));
+      window.addEventListener('resize', () => setTimeout(()=> goTo(current), 120));
+    })();
+
+    // Popup
+    function openModal(id) {
+      document.getElementById(id).style.display = "block";
+    }
+    function closeModal(id) {
+      document.getElementById(id).style.display = "none";
+    }
+    window.onclick = function(event) {
+      document.querySelectorAll(".modal").forEach(modal => {
+        if (event.target === modal) modal.style.display = "none";
+      });
+    }
+  </script>
+</body>
+</html>
+
+
+
